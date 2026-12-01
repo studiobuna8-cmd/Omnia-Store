@@ -134,6 +134,8 @@ p{margin:0}
 .card-foot{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:12px}
 .price{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 .price small{font-size:12px;font-weight:600;color:var(--muted);margin-right:4px}
+.price s{font-size:13px;font-weight:600;color:var(--muted);margin-right:6px}
+.save{position:absolute;top:12px;right:12px;z-index:1;background:#A4573F;color:#fff;font-size:12px;font-weight:800;padding:5px 9px;border-radius:8px;box-shadow:0 4px 10px -4px rgba(0,0,0,.3)}
 .card-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
 .card-actions.one{grid-template-columns:1fr}
 .apk{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:var(--navy)}
@@ -141,6 +143,15 @@ p{margin:0}
 .apk:hover{color:var(--gold-d)}
 .empty{text-align:center;padding:56px 16px;color:var(--muted);background:var(--mist);border-radius:var(--r)}
 .empty:not([hidden]){display:block}
+.card.feature{grid-column:span 2;flex-direction:row}
+.card.feature .card-media{width:52%;aspect-ratio:auto;min-height:280px}
+.card.feature .card-media svg{position:absolute;inset:0}
+.card.feature .card-body{padding:30px 32px;justify-content:center}
+.card.feature h3{font-size:24px}
+.card.feature .card-body p{font-size:15px;-webkit-line-clamp:3}
+.card.feature .card-foot{margin-top:18px}
+.cnt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:rgba(14,27,46,.08);font-size:12px;font-weight:700}
+.chip.on .cnt{background:rgba(255,255,255,.2)}
 
 /* Jasa web app */
 .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
@@ -243,6 +254,7 @@ footer a.fl:hover{color:var(--gold)}
 .d-name{font-size:24px;padding-right:44px}
 .d-desc{font-size:15px;color:var(--muted)}
 .d-price{font-size:22px;margin-top:2px}
+.d-price s{font-size:15px;font-weight:600;color:var(--muted);margin-right:8px}
 .d-custom{display:grid;gap:0;margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}
 .d-custom .field{margin-bottom:16px}
 .swatches{display:flex;gap:10px}
@@ -351,6 +363,12 @@ footer a.fl:hover{color:var(--gold)}
   .card-actions{grid-template-columns:1fr;gap:6px}
   .card-actions .btn{height:38px;font-size:13px}
   .flag{font-size:11px;padding:4px 8px;top:8px;left:8px}
+  .save{top:8px;right:8px;font-size:11px;padding:4px 8px}
+  .card.feature{grid-column:span 2;flex-direction:column}
+  .card.feature .card-media{width:100%;aspect-ratio:4/3;min-height:0}
+  .card.feature .card-media svg{position:static}
+  .card.feature h3{font-size:18px}
+  .card.feature .card-body{padding:16px}
   .brand-sub{display:none}
   .fan{height:340px}
   .fan-item{width:60%}
@@ -832,7 +850,7 @@ $$("[data-icon]").forEach(el => el.innerHTML = ICON_SVG(el.dataset.icon));
 
 /* ---------- Data produk ---------- */
 const PRODUCTS = [
-  { id: "sales", name: "Asisten Seles", tag: "Bisnis", cat: "bisnis", price: 49000, theme: "sales", featured: true, apk: "https://sales.omniastore.web.id/downloads/asisten-seles.apk", sha: "587a106423b2af68c3209e85541a273c36e6ae9f2c976c74c670c1685a46c400", vt: "https://www.virustotal.com/gui/file/587a106423b2af68c3209e85541a273c36e6ae9f2c976c74c670c1685a46c400/details",
+  { id: "sales", name: "Asisten Seles", tag: "Bisnis", cat: "bisnis", price: 49000, was: 99000, theme: "sales", featured: true, apk: "https://sales.omniastore.web.id/downloads/asisten-seles.apk", sha: "587a106423b2af68c3209e85541a273c36e6ae9f2c976c74c670c1685a46c400", vt: "https://www.virustotal.com/gui/file/587a106423b2af68c3209e85541a273c36e6ae9f2c976c74c670c1685a46c400/details",
     desc: "Kelola prospek, follow-up, dan pesan WhatsApp siap pakai untuk tenaga seles di berbagai bidang.",
     q: "asisten seles asisten sales tenaga penjualan prospek follow up whatsapp deal" },
   { id: "web", name: "Web App Toko Online", tag: "Jasa Web App", cat: "bisnis", price: 299000, theme: "web", service: true,
@@ -1042,9 +1060,10 @@ $$("[data-fan]").forEach(el => el.innerHTML = cover(el.dataset.fan));
 /* ---------- Katalog ---------- */
 const grid = $("#grid");
 grid.innerHTML = PRODUCTS.map(p => `
-  <article class="card" data-cat="${p.cat}" data-q="${esc((p.q || "") + " " + p.name).toLowerCase()}">
+  <article class="card${p.featured ? " feature" : ""}" data-cat="${p.cat}" data-q="${esc((p.q || "") + " " + p.name).toLowerCase()}">
     <button type="button" class="card-media" data-open="${p.id}" aria-label="Lihat detail ${esc(p.name)}">
       ${p.featured ? '<span class="flag">Unggulan</span>' : ""}
+      ${p.was ? `<span class="save">-${Math.round((1 - p.price / p.was) * 100)}%</span>` : ""}
       ${cover(p.theme)}
     </button>
     <div class="card-body">
@@ -1052,7 +1071,7 @@ grid.innerHTML = PRODUCTS.map(p => `
       <h3>${esc(p.name)}</h3>
       <p>${esc(p.desc)}</p>
       <div class="card-foot">
-        <div class="price">${p.service ? "<small>Mulai</small>" : ""}${rp(p.price)}</div>
+        <div class="price">${p.service ? "<small>Mulai</small>" : ""}${p.was ? `<s>${rp(p.was)}</s>` : ""}${rp(p.price)}</div>
         ${p.service
           ? `<div class="card-actions one"><button type="button" class="btn btn-primary btn-sm" data-svc>Lihat Paket</button></div>`
           : `<div class="card-actions">
@@ -1080,6 +1099,11 @@ $$(".chip").forEach(chip => chip.addEventListener("click", () => {
   activeCat = chip.dataset.filter;
   applyFilter();
 }));
+$$(".chip").forEach(chip => {
+  const key = chip.dataset.filter;
+  const n = key === "all" ? PRODUCTS.length : PRODUCTS.filter(p => p.cat === key).length;
+  chip.innerHTML = `${chip.textContent.trim()}<span class="cnt">${n}</span>`;
+});
 $("#search").addEventListener("input", applyFilter);
 
 /* Pilihan produk di form pemesanan */
@@ -1146,7 +1170,7 @@ function openModal(id) {
   $("#dCat").textContent = cur.tag;
   $("#dName").textContent = cur.name;
   $("#dDesc").textContent = cur.desc;
-  $("#dPrice").textContent = cur.priceLabel;
+  $("#dPrice").innerHTML = (cur.was ? `<s>${rp(cur.was)}</s> ` : "") + cur.priceLabel;
   $("#cTitle").value = "";
   $("#cTitle").placeholder = cur.name;
   $("#cNote").value = "";
